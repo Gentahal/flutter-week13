@@ -17,4 +17,16 @@ class Controller {
       'createdAt': FieldValue.serverTimestamp(), // Menyimpan timestamp server saat data dibuat
     });
   }
+
+  Future<void> updateUsers(String docId, String name, String description) async {
+    await usersCollection.doc(docId).update({
+      'name': name,
+      'description': description,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> deleteUsers(String docId) async {
+    await usersCollection.doc(docId).delete();
+  }
 }

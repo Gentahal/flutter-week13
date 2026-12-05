@@ -97,6 +97,92 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // Fungsi untuk menampilkan Bottom Sheet edit user
+  void _showEditUserModal(String docId, String currentName, String currentDesc) {
+    _nameController.text = currentName;
+    _descController.text = currentDesc;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 16,
+            right: 16,
+            top: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                "Edit User",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: "Name",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _descController,
+                decoration: const InputDecoration(
+                  labelText: "Description",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange.shade700,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () {
+                    if (_nameController.text.isNotEmpty && _descController.text.isNotEmpty) {
+                      _controller.updateUsers(docId, _nameController.text, _descController.text);
+                      _nameController.clear();
+                      _descController.clear();
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text("Update"),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        );
+      },
+    ).whenComplete(() {
+      // Pastikan form kosong saat modal ditutup
+      _nameController.clear();
+      _descController.clear();
+    });
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -159,6 +245,64 @@ class _HomePageState extends State<HomePage> {
                   subtitle: Text(
                     data['description'] ?? '',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.orange),
+                        onPressed: () => _showEditUserModal(
+                          document.id,
+                          data['name'] ?? '',
+                          data['description'] ?? '',
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          // Menampilkan AlertDialog (Pop up / Modal) untuk konfirmasi hapus
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                title: const Text('Konfirmasi Hapus'),
+                                content: const Text('Apakah kamu yakin hapus data ini?'),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () {
+                                      // Tutup dialog jika batal
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: const Text(
+                                      'BATAL',
+                                      style: TextStyle(color: Colors.grey),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      // Lakukan proses hapus
+                                      _controller.deleteUsers(document.id);
+                                      // Tutup dialog setelah menghapus
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: const Text(
+                                      'YA',
+                                      style: TextStyle(
+                                        color: Colors.red,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               );
