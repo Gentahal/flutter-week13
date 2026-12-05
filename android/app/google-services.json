@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "557551212089",
+    "project_id": "flutter-matkul",
+    "storage_bucket": "flutter-matkul.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:557551212089:android:ec5d5c14908ece56339fe8",
+        "android_client_info": {
+          "package_name": "com.example.firebase"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgM_v7tU0tOSI4KLaEBhWwCqRjvaVIbd4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
